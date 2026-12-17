@@ -1,3 +1,3 @@
 export GOPATH="$HOME/src/pub/go"
-export PATH="$GOPATH/bin:$PATH"
+path_prepend "$GOPATH/bin"
 

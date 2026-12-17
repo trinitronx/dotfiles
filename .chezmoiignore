@@ -62,14 +62,15 @@ app_modified/**
 .config/foot
 .local/bin/foot-notify-xdg-activation.sh
 {{ end -}}
-{{ if not (hasKey . "work_srcdir") -}}
+{{- /* Work/personal git drop-ins are only needed on work machines (is_work unset counts as personal) */ -}}
+{{ if not (get . "is_work") -}}
 {{ osBase .xdg_config_home }}/git/config.work.local
 {{ end -}}
-{{ if not (hasKey . "personal_email") -}}
+{{ if not (get . "is_work" | and (hasKey . "personal_email")) -}}
 {{ osBase .xdg_config_home }}/git/config.pub.local
 {{ end -}}
 {{- /* SSH client config: each variant is encrypted to its own GPG recipients */ -}}
-{{ if .is_work -}}
+{{ if get . "is_work" -}}
 .ssh/config.d/personal
 {{ else -}}
 .ssh/config.d/work

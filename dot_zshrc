@@ -43,4 +43,5 @@ ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(backward-kill-\*)
 #export GOPATH=$HOME/src/pub/go
 #PATH=$PATH:$GOPATH/bin
 #PATH=$PATH:/usr/local/opt/go/libexec/bin
-source ${HOME}/.config/zsh/.zprofile
+# Login shells already loaded this via $ZDOTDIR/.zprofile
+[[ -o login ]] || source "${ZDOTDIR:-$HOME/.config/zsh}/.zprofile"

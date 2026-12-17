@@ -2,22 +2,23 @@
 	name = {{ .name }}
 	email = {{ .email }}
 	signingkey = {{ .signingkey }}
-{{- if hasKey . "work_srcdir" }}
+{{- if get . "is_work" }}
 	useConfigOnly = true
 [includeIf "gitdir:{{ .work_srcdir }}/"]
 	path = {{ .xdg_config_home }}/git/config.work.local
 {{- end }}
-{{- if hasKey . "personal_email" }}
+{{- /* Personal identity overrides are only needed on work machines; personal machines use .email */ -}}
+{{- if get . "is_work" | and (hasKey . "personal_email") }}
 [includeIf "gitdir:~/src/pub/"]
 	path = {{ .xdg_config_home }}/git/config.pub.local
 [includeIf "gitdir:{{ .chezmoi.sourceDir }}/"]
 	path = {{ .xdg_config_home }}/git/config.pub.local
 [includeIf "gitdir:{{ .chezmoi.homeDir }}/.local/share/"]
 	path = {{ .xdg_config_home }}/git/config.pub.local
-{{- end }}
-{{- if (eq .chezmoi.os "darwin") }}
+{{-   if (eq .chezmoi.os "darwin") }}
 [includeIf "gitdir:{{ if eq .chezmoi.arch "arm64" }}/opt/homebrew{{ else }}/usr/local/Homebrew{{ end }}/Library/Taps/homebrew/homebrew-core"]
 	path = {{ .xdg_config_home }}/git/config.pub.local
+{{-   end }}
 {{- end }}
 [color]
 	branch = auto

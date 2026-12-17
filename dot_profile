@@ -4,10 +4,29 @@ set -a
 . "$HOME/.config/user-dirs.dirs"
 set +a
 
+# Idempotent PATH helpers for profile.d drop-ins, so re-sourcing
+# (nested shells, bash -> zsh, etc.) never duplicates entries.
+path_prepend() {
+    case ":$PATH:" in
+        *:"$1":*) ;;
+        *) PATH="$1${PATH:+:$PATH}" ;;
+    esac
+    export PATH
+}
+path_append() {
+    case ":$PATH:" in
+        *:"$1":*) ;;
+        *) PATH="${PATH:+$PATH:}$1" ;;
+    esac
+    export PATH
+}
+
 if [ -n "$(ls "$HOME"/.config/profile.d 2>/dev/null)" ]; then
     for f in "$HOME"/.config/profile.d/*; do
         # shellcheck source=/dev/null
         . "$f"
     done
 fi
+
+unset -f path_prepend path_append
 

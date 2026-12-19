@@ -4,22 +4,20 @@ set -a
 . "$HOME/.config/user-dirs.dirs"
 set +a
 
-# Idempotent PATH helpers for profile.d drop-ins, so re-sourcing
-# (nested shells, bash -> zsh, etc.) never duplicates entries.
-path_prepend() {
-    case ":$PATH:" in
-        *:"$1":*) ;;
-        *) PATH="$1${PATH:+:$PATH}" ;;
-    esac
-    export PATH
+# PATH helpers for profile.d drop-ins. They move an entry rather than skip it,
+# so re-sourcing never duplicates entries and the drop-in file order alone
+# decides precedence: the last drop-in to path_prepend wins first place.
+path_remove() {
+    _p=":$PATH:"
+    while case "$_p" in *:"$1":*) true ;; *) false ;; esac; do
+        _p="${_p%%:"$1":*}:${_p#*:"$1":}"
+    done
+    _p="${_p#:}"
+    PATH="${_p%:}"
+    unset _p
 }
-path_append() {
-    case ":$PATH:" in
-        *:"$1":*) ;;
-        *) PATH="${PATH:+$PATH:}$1" ;;
-    esac
-    export PATH
-}
+path_prepend() { path_remove "$1"; PATH="$1${PATH:+:$PATH}"; export PATH; }
+path_append() { path_remove "$1"; PATH="${PATH:+$PATH:}$1"; export PATH; }
 
 if [ -n "$(ls "$HOME"/.config/profile.d 2>/dev/null)" ]; then
     for f in "$HOME"/.config/profile.d/*; do
@@ -28,5 +26,4 @@ if [ -n "$(ls "$HOME"/.config/profile.d 2>/dev/null)" ]; then
     done
 fi
 
-unset -f path_prepend path_append
-
+unset -f path_remove path_prepend path_append

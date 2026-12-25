@@ -1,1 +1,3 @@
-emulate sh -c 'source ~/.profile'
+# Interactive zsh loads ~/.profile from ~/.zshrc instead, after oh-my-zsh
+# plugins have changed PATH, so profile.d ordering decides the final PATH.
+[[ -o interactive ]] || emulate sh -c 'source ~/.profile'
